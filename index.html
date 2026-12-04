@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Expo – Predictable Pricing</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0a;
+      --card-bg: #141414;
+      --card-border: #2a2a2a;
+      --text-primary: #ffffff;
+      --text-secondary: #888888;
+      --text-muted: #555555;
+      --accent-blue: #3b82f6;
+      --btn-primary-bg: #ffffff;
+      --btn-primary-text: #000000;
+      --popular-badge: #1e3a5f;
+      --popular-text: #60a5fa;
+      --check-color: #ffffff;
+      --nav-border: #1f1f1f;
+      --sale-green: #6aab80;
+      --sale-green-dim: rgba(106,171,128,0.12);
+      --sale-green-border: rgba(106,171,128,0.28);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px; height: 60px;
+      border-bottom: 1px solid var(--nav-border);
+      position: sticky; top: 0; background: var(--bg); z-index: 100;
+    }
+    .nav-left { display: flex; align-items: center; gap: 32px; }
+    .logo {
+      display: flex; align-items: center; gap: 8px;
+      font-weight: 700; font-size: 16px;
+      color: var(--text-primary); text-decoration: none;
+    }
+    .logo svg { width: 20px; height: 20px; }
+    .nav-links { display: flex; align-items: center; gap: 4px; list-style: none; }
+    .nav-links a {
+      color: var(--text-secondary); text-decoration: none;
+      font-size: 14px; font-weight: 500; padding: 6px 10px;
+      border-radius: 6px; transition: color 0.15s;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .nav-links a:hover { color: var(--text-primary); }
+    .nav-links .arrow { font-size: 10px; opacity: 0.6; }
+    .nav-right { display: flex; align-items: center; gap: 16px; }
+    .github-badge {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 13px; font-weight: 600; color: var(--text-primary);
+      text-decoration: none; border: 1px solid var(--card-border);
+      border-radius: 20px; padding: 4px 12px;
+    }
+    .github-badge svg { width: 16px; height: 16px; }
+    .icon-btn {
+      background: none; border: none; cursor: pointer;
+      color: var(--text-secondary); display: flex; align-items: center;
+      padding: 4px; border-radius: 6px;
+    }
+    .avatar {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: #d4a843; display: flex; align-items: center;
+      justify-content: center; font-weight: 700; font-size: 13px;
+      color: #000; cursor: pointer;
+    }
+
+    /* ── HERO ── */
+    .hero { text-align: center; padding: 100px 20px 80px; }
+    .hero h1 {
+      font-size: clamp(48px, 7vw, 80px); font-weight: 900;
+      line-height: 1.05; letter-spacing: -2px;
+      max-width: 780px; margin: 0 auto;
+    }
+
+    /* ── PRICING GRID ── */
+    .pricing-wrapper { max-width: 1200px; margin: 0 auto; padding: 0 24px 100px; }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      /* equal height: each card stretches to row height */
+      align-items: stretch;
+    }
+
+    /* ── BASE CARD ── */
+    .plan-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── HEADER ── */
+    .plan-header { margin-bottom: 20px; }
+    .plan-name-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .plan-name { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+    .popular-badge {
+      background: var(--popular-badge); color: var(--popular-text);
+      font-size: 11px; font-weight: 600; padding: 2px 10px;
+      border-radius: 20px; border: 1px solid #1e4a7a;
+    }
+    .plan-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+
+    /* ── PRICE ── */
+    .plan-price-section {
+      margin-bottom: 20px; padding-top: 20px;
+      border-top: 1px solid var(--card-border);
+    }
+    .starts-at {
+      font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
+      color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px;
+    }
+    .price-row { display: flex; align-items: baseline; gap: 4px; }
+    .price-amount {
+      font-size: 36px; font-weight: 800;
+      color: var(--text-primary); letter-spacing: -1.5px; line-height: 1;
+    }
+    .price-period {
+      font-size: 12px; font-weight: 500; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .price-extra { font-size: 11px; color: var(--text-muted); display: block; margin-top: 4px; }
+
+    /* ── CTA ── */
+    .plan-cta { display: flex; flex-direction: column; gap: 8px; margin: 20px 0; }
+    .btn-primary {
+      width: 100%; padding: 10px 16px; border-radius: 8px;
+      font-size: 14px; font-weight: 600; cursor: pointer; border: none;
+      background: var(--btn-primary-bg); color: var(--btn-primary-text);
+      transition: opacity 0.15s; font-family: inherit;
+    }
+    .btn-primary:hover { opacity: 0.88; }
+    .btn-secondary {
+      width: 100%; padding: 10px 16px; border-radius: 8px;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      background: #1a1a1a; color: var(--text-primary);
+      border: 1px solid var(--card-border);
+      transition: background 0.15s; font-family: inherit;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-secondary:hover { background: #222; }
+
+    /* ── TALK AVATARS ── */
+    .talk-avatars { display: flex; align-items: center; }
+    .talk-avatar {
+      width: 22px; height: 22px; border-radius: 50%;
+      border: 1.5px solid #1a1a1a; margin-left: -6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 9px; font-weight: 800; color: #fff; line-height: 1;
+    }
+    .talk-avatar:first-child { margin-left: 0; }
+    .av1 { background: linear-gradient(135deg, #f97316, #ef4444); }
+    .av2 { background: linear-gradient(135deg, #8b5cf6, #6366f1); }
+    .av3 { background: linear-gradient(135deg, #06b6d4, #3b82f6); }
+
+    /* ── FEATURES ── */
+    .divider { height: 1px; background: var(--card-border); margin-bottom: 16px; }
+    .includes-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px;
+    }
+    .features-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .feature-item {
+      display: flex; align-items: flex-start; gap: 8px;
+      font-size: 13px; color: var(--text-secondary); line-height: 1.45;
+    }
+    .check-icon {
+      flex-shrink: 0; width: 16px; height: 16px;
+      display: flex; align-items: center; justify-content: center;
+      margin-top: 1px; color: var(--check-color);
+    }
+    .check-icon svg { width: 13px; height: 13px; }
+    .priority-icon {
+      flex-shrink: 0; width: 16px; height: 16px;
+      display: flex; align-items: center; justify-content: center; margin-top: 1px;
+    }
+    .feature-link { color: var(--accent-blue); text-decoration: none; }
+    .feature-link:hover { text-decoration: underline; }
+
+    /* ── FEATURES COLLAPSE ── */
+    /* The feature list section grows to fill remaining card space */
+    .features-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* extra items hidden by default */
+    .extra-features {
+      overflow: hidden;
+      max-height: 0;
+      opacity: 0;
+      transition: max-height 0.4s ease, opacity 0.3s ease;
+    }
+    .extra-features.open {
+      max-height: 600px;
+      opacity: 1;
+    }
+
+    /* ── SHOW MORE BUTTON ── */
+    .show-more-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 100%;
+      margin-top: 14px;
+      padding: 7px 0;
+      background: none;
+      border: 1px solid var(--card-border);
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+      letter-spacing: 0.02em;
+    }
+    .show-more-btn:hover {
+      border-color: #444;
+      color: var(--text-primary);
+      background: rgba(255,255,255,0.03);
+    }
+    .show-more-btn .chevron {
+      display: inline-block;
+      transition: transform 0.3s ease;
+      font-style: normal;
+      font-size: 10px;
+    }
+    .show-more-btn.open .chevron { transform: rotate(180deg); }
+
+    /* sale card show-more override */
+    .sale-card .show-more-btn:hover {
+      border-color: var(--sale-green-border);
+      color: var(--sale-green);
+    }
+
+    /* push show-more to bottom */
+    .show-more-wrap {
+      margin-top: auto;
+      padding-top: 10px;
+    }
+
+    /* ═══════════════════════════
+       SALE CARD
+    ═══════════════════════════ */
+    .plan-card.sale-card {
+      border: 1px solid rgba(106,171,128,0.4);
+      position: relative; overflow: hidden;
+    }
+    .plan-card.sale-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--sale-green), transparent);
+    }
+    .sale-badge {
+      display: inline-flex; align-items: center;
+      background: var(--sale-green-dim); color: var(--sale-green);
+      font-size: 10px; font-weight: 700; letter-spacing: 0.07em;
+      text-transform: uppercase; padding: 3px 10px; border-radius: 4px;
+      border: 1px solid var(--sale-green-border); margin-bottom: 12px; white-space: nowrap;
+    }
+    .sale-price-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: nowrap; }
+    .price-original {
+      font-size: 18px; font-weight: 500; color: var(--text-muted);
+      text-decoration: line-through; text-decoration-color: #444;
+      line-height: 1; flex-shrink: 0;
+    }
+    .price-sale-amount {
+      font-size: 36px; font-weight: 800; color: var(--text-primary);
+      letter-spacing: -1.5px; line-height: 1; flex-shrink: 0;
+    }
+    .price-sale-period {
+      font-size: 12px; font-weight: 500; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.05em;
+      align-self: flex-end; padding-bottom: 2px;
+    }
+    .sale-meta-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .off-tag {
+      display: inline-block;
+      background: var(--sale-green-dim); border: 1px solid var(--sale-green-border);
+      color: var(--sale-green); font-size: 10px; font-weight: 700;
+      padding: 2px 8px; border-radius: 4px; letter-spacing: 0.05em;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .price-extra-inline { font-size: 11px; color: var(--text-muted); }
+
+    /* Countdown */
+    .countdown-wrap {
+      margin-top: 14px; padding: 11px 12px;
+      background: rgba(255,255,255,0.025);
+      border: 1px solid rgba(255,255,255,0.07); border-radius: 8px;
+    }
+    .countdown-label {
+      font-size: 10px; font-weight: 600; color: var(--text-muted);
+      letter-spacing: 0.08em; text-transform: uppercase;
+      display: block; margin-bottom: 8px;
+    }
+    .countdown-boxes { display: flex; align-items: stretch; gap: 6px; }
+    .cd-box {
+      flex: 1; background: #111; border: 1px solid #282828; border-radius: 6px;
+      padding: 8px 4px 6px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .cd-box span {
+      font-size: 20px; font-weight: 800; color: var(--text-primary);
+      line-height: 1; letter-spacing: -0.5px; font-variant-numeric: tabular-nums;
+    }
+    .cd-box small {
+      font-size: 8px; font-weight: 600; letter-spacing: 0.12em;
+      color: var(--text-muted); text-transform: uppercase;
+    }
+    .cd-sep {
+      font-size: 16px; font-weight: 700; color: #333;
+      display: flex; align-items: center; justify-content: center;
+      padding-bottom: 10px; flex-shrink: 0;
+    }
+    @keyframes tick-flash { 0% { opacity: 0.35; } 100% { opacity: 1; } }
+    .cd-tick { animation: tick-flash 0.25s ease; }
+
+    .sale-card .check-icon { color: var(--sale-green); }
+    .sale-card .includes-label { color: rgba(106,171,128,0.55); }
+    .sale-card .divider { background: rgba(106,171,128,0.15); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 960px) {
+      .pricing-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .pricing-grid { grid-template-columns: 1fr; }
+      nav { padding: 0 16px; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-left">
+    <a href="#" class="logo">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M3 6l9-4 9 4v12l-9 4-9-4V6z" stroke="white" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M3 6l9 4 9-4" stroke="white" stroke-width="1.8"/>
+        <path d="M12 10v12" stroke="white" stroke-width="1.8"/>
+      </svg>
+      Expo
+    </a>
+    <ul class="nav-links">
+      <li><a href="#">Docs</a></li>
+      <li><a href="#">Product <span class="arrow">▾</span></a></li>
+      <li><a href="#">Solutions <span class="arrow">▾</span></a></li>
+      <li><a href="#">Enterprise</a></li>
+      <li><a href="#">Pricing</a></li>
+      <li><a href="#">Blog</a></li>
+    </ul>
+  </div>
+  <div class="nav-right">
+    <a href="#" class="github-badge">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+      40K+
+    </a>
+    <button class="icon-btn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+    </button>
+    <div class="avatar">K</div>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <h1>Grow confidently with<br>predictable pricing</h1>
+</section>
+
+<!-- ── PRICING ── -->
+<div class="pricing-wrapper">
+  <div class="pricing-grid">
+
+    <!-- ── FREE ── -->
+    <div class="plan-card">
+      <div class="plan-header">
+        <div class="plan-name-row"><span class="plan-name">Free</span></div>
+        <p class="plan-desc">For solo developers working on a passion project.</p>
+      </div>
+      <div class="plan-price-section">
+        <div class="price-row">
+          <span class="price-amount">$0</span>
+          <span class="price-period">/month</span>
+        </div>
+      </div>
+      <div class="plan-cta">
+        <button class="btn-primary">Start for Free</button>
+      </div>
+      <div class="features-section">
+        <div class="divider"></div>
+        <p class="includes-label">Includes:</p>
+        <ul class="features-list">
+          <li class="feature-item">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            15 Android and 15 iOS builds
+          </li>
+          <li class="feature-item">
+            <span class="priority-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="12" rx="2" stroke="#555" stroke-width="1.5"/><path d="M4 5h6M4 7h4M4 9h2" stroke="#555" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+            Low-priority queue
+          </li>
+          <li class="feature-item">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            60 min. on CI/CD Workflows
+          </li>
+          <li class="feature-item">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            Submit to app stores
+          </li>
+        </ul>
+        <!-- extra items -->
+        <ul class="features-list extra-features" id="free-extra">
+          <li class="feature-item" style="margin-top:10px;">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            Send updates to 1K MAUs
+          </li>
+          <li class="feature-item">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            Access to <a href="#" class="feature-link">Launch ↗</a>
+          </li>
+          <li class="feature-item">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            Community support
+          </li>
+          <li class="feature-item">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            1 concurrent build
+          </li>
+        </ul>
+        <div class="show-more-wrap">
+          <button class="show-more-btn" onclick="toggleFeatures('free-extra', this)">
+            Show more <i class="chevron">▾</i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STARTER ── -->
+    <div class="plan-card">
+      <div class="plan-header">
+        <div class="plan-name-row"><span class="plan-name">Starter</span></div>
+        <p class="plan-desc">For developers ready to launch real-world apps.</p>
+      </div>
+      <div class="plan-price-section">
+        <div class="price-row">
+          <span class="price-amount">$249</span>
+          <span class="price-period">/month</span>
+        </div>
+        <span class="price-extra">+EXTRA USAGE</span>
+      </div>
+      <div class="plan-cta">
+        <button class="btn-primary">Select Plan</button>
+      </div>
+      <div class="features-section">
+        <div class="divider"></div>
+        <p class="includes-label">Includes:</p>
+        <ul class="features-list">
+          <li class="feature-item">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            $45 of build credit
+          </li>
+          <li class="feature-item">
+            <span class="priority-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="12" rx="2" stroke="#3b82f6" stroke-width="1.5"/><path d="M3.5 4.5h4l-2 2.5h3.5" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            High-priority queue
+          </li>
+          <li class="feature-item">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            Access to large workers
+          </li>
+          <li class="feature-item">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            Send updates to 3K MAUs
+          </li>
+        </ul>
+        <ul class="features-list extra-features" id="starter-extra">
+          <li class="feature-item" style="margin-top:10px;">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            1 included concurrency
+          </li>
+          <li class="feature-item">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            3 env var environments
+          </li>
+          <li class="feature-item">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            Submit to app stores
+          </li>
+          <li class="feature-item">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            Email support
+          </li>
+        </ul>
+        <div class="show-more-wrap">
+          <button class="show-more-btn" onclick="toggleFeatures('starter-extra', this)">
+            Show more <i class="chevron">▾</i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PRODUCTION (SALE) ── -->
+    <div class="plan-card sale-card">
+      <div class="plan-header">
+        <div class="plan-name-row">
+          <span class="plan-name">Production</span>
+          <span class="popular-badge">Popular</span>
+        </div>
+        <p class="plan-desc">For teams building and distributing production apps.</p>
+      </div>
+      <div class="plan-price-section">
+        <div class="sale-badge">Summer Sale — Limited Time</div>
+        <div class="sale-price-row">
+          <span class="price-original">$899</span>
+          <span class="price-sale-amount">$199</span>
+          <span class="price-sale-period">/month</span>
+        </div>
+        <div class="sale-meta-row">
+          <span class="off-tag">67% OFF</span>
+          <span class="price-extra-inline">+EXTRA USAGE</span>
+        </div>
+        <div class="countdown-wrap">
+          <span class="countdown-label">Offer expires in</span>
+          <div class="countdown-boxes">
+            <div class="cd-box"><span id="cd-h">00</span><small>HRS</small></div>
+            <div class="cd-sep">:</div>
+            <div class="cd-box"><span id="cd-m">00</span><small>MIN</small></div>
+            <div class="cd-sep">:</div>
+            <div class="cd-box"><span id="cd-s">00</span><small>SEC</small></div>
+          </div>
+        </div>
+      </div>
+      <div class="plan-cta">
+        <button class="btn-primary">Select Plan</button>
+      </div>
+      <div class="features-section">
+        <div class="divider"></div>
+        <p class="includes-label">Includes:</p>
+        <ul class="features-list">
+          <li class="feature-item">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            $225 of build credit
+          </li>
+          <li class="feature-item">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            2 included concurrencies
+          </li>
+          <li class="feature-item">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            Send updates to 50K MAUs
+          </li>
+          <li class="feature-item">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            10 env var environments
+          </li>
+        </ul>
+        <ul class="features-list extra-features" id="prod-extra">
+          <li class="feature-item" style="margin-top:10px;">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            Priority support
+          </li>
+          <li class="feature-item">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            Single sign-on (SSO)
+          </li>
+          <li class="feature-item">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            CI/CD Workflows insights
+          </li>
+          <li class="feature-item">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            Advanced analytics
+          </li>
+        </ul>
+        <div class="show-more-wrap">
+          <button class="show-more-btn" onclick="toggleFeatures('prod-extra', this)">
+            Show more <i class="chevron">▾</i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ENTERPRISE ── -->
+    <div class="plan-card">
+      <div class="plan-header">
+        <div class="plan-name-row"><span class="plan-name">Enterprise</span></div>
+        <p class="plan-desc">For apps with scale, security, and compliance needs.</p>
+      </div>
+      <div class="plan-price-section">
+        <p class="starts-at">Starts At</p>
+        <div class="price-row">
+          <span class="price-amount">$2,999</span>
+          <span class="price-period">/month</span>
+        </div>
+        <span class="price-extra">+EXTRA USAGE</span>
+      </div>
+      <div class="plan-cta">
+        <button class="btn-primary">Select Plan</button>
+        <button class="btn-secondary">
+          <div class="talk-avatars">
+            <div class="talk-avatar av1">T</div>
+            <div class="talk-avatar av2">P</div>
+            <div class="talk-avatar av3">K</div>
+          </div>
+          Talk to Our Team
+        </button>
+      </div>
+      <div class="features-section">
+        <div class="divider"></div>
+        <p class="includes-label">Includes:</p>
+        <ul class="features-list">
+          <li class="feature-item">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            $1,000 of build credit
+          </li>
+          <li class="feature-item">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            5 included concurrencies
+          </li>
+          <li class="feature-item">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            Send updates to 1M MAUs
+          </li>
+          <li class="feature-item">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            CI/CD Workflows insights
+          </li>
+        </ul>
+        <ul class="features-list extra-features" id="enterprise-extra">
+          <li class="feature-item" style="margin-top:10px;">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            Slack and strategic support add-on
+          </li>
+          <li class="feature-item">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            Service Level Agreements
+          </li>
+          <li class="feature-item">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            Custom contract terms
+          </li>
+          <li class="feature-item">
+            <span class="check-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="2,7 5.5,10.5 12,3"/></svg></span>
+            Dedicated account manager
+          </li>
+        </ul>
+        <div class="show-more-wrap">
+          <button class="show-more-btn" onclick="toggleFeatures('enterprise-extra', this)">
+            Show more <i class="chevron">▾</i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  /* ── Show More toggle ── */
+  function toggleFeatures(id, btn) {
+    const el = document.getElementById(id);
+    const isOpen = el.classList.toggle('open');
+    btn.classList.toggle('open', isOpen);
+    btn.innerHTML = isOpen
+      ? 'Show less <i class="chevron">▾</i>'
+      : 'Show more <i class="chevron">▾</i>';
+  }
+
+  /* ── Countdown ── */
+  (function () {
+    function pad(n) { return String(n).padStart(2, '0'); }
+    function tick() {
+      const now = new Date();
+      const midnight = new Date(now);
+      midnight.setHours(24, 0, 0, 0);
+      let diff = Math.max(0, Math.floor((midnight - now) / 1000));
+      const h = Math.floor(diff / 3600); diff %= 3600;
+      const m = Math.floor(diff / 60);
+      const s = diff % 60;
+      const hEl = document.getElementById('cd-h');
+      const mEl = document.getElementById('cd-m');
+      const sEl = document.getElementById('cd-s');
+      if (hEl) hEl.textContent = pad(h);
+      if (mEl) mEl.textContent = pad(m);
+      if (sEl) {
+        sEl.textContent = pad(s);
+        sEl.classList.remove('cd-tick');
+        void sEl.offsetWidth;
+        sEl.classList.add('cd-tick');
+      }
+    }
+    tick();
+    setInterval(tick, 1000);
+  })();
+</script>
+</body>
+</html>
